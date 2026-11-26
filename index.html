@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notes Manager</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div>
+                <h1>My Notes</h1>
+                <p>Keep your thoughts organized.</p>
+            </div>
+
+            <a href="{{ url_for('add_note') }}" class="btn">
+                + New Note
+            </a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="{{ url_for('index') }}" method="GET"
+              class="search-form">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search your notes..."
+                value="{{ search }}"
+            >
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="notes-heading">
+            <h2>All Notes</h2>
+            <span>{{ notes|length }} notes</span>
+        </div>
+
+        {% if notes %}
+
+            <div class="notes-grid">
+
+                {% for note in notes %}
+
+                    <div class="note-card">
+
+                        {% if note.is_pinned %}
+                            <span class="pinned">📌 Pinned</span>
+                        {% endif %}
+
+                        <span class="category">
+                            {{ note.category }}
+                        </span>
+
+                        <h3>{{ note.title }}</h3>
+
+                        <p class="note-content">
+                            {{ note.content }}
+                        </p>
+
+                        <p class="date">
+                            Created: {{ note.created_at }}
+                        </p>
+
+                        <div class="actions">
+
+                            <a href="{{ url_for(
+                                'edit_note',
+                                note_id=note.id
+                            ) }}" class="edit-btn">
+                                Edit
+                            </a>
+
+                            <form action="{{ url_for(
+                                'pin_note',
+                                note_id=note.id
+                            ) }}" method="POST">
+                                <button type="submit" class="pin-btn">
+                                    {% if note.is_pinned %}
+                                        Unpin
+                                    {% else %}
+                                        Pin
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                            <form action="{{ url_for(
+                                'delete_note',
+                                note_id=note.id
+                            ) }}" method="POST"
+                                  onsubmit="return confirm('Delete this note?');">
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No notes found</h3>
+                <p>Create a new note or try another search.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
